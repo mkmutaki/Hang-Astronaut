@@ -33,8 +33,6 @@ const closeCategories = document.querySelector(".close-categories");
 const categoryItems = document.querySelectorAll(".category-item");
 
 // On-Screen Keyboard elements
-const keyboardOverlay = document.querySelector(".onscreen-keyboard-overlay");
-const keyboardClose = document.querySelector(".keyboard-close");
 const keyboardKeys = document.querySelectorAll(".keyboard-key");
 
 const PART_IDS = ["part-head", "part-torso", "part-arm-right", "part-arm-left", "part-leg-right", "part-leg-left"];
@@ -312,10 +310,9 @@ function displayWord() {
     .map((letter) => `<span class = "letter"> ${correctLetters.includes(letter) ? letter : ""} </span>`)
     .join("")}`;
 
-  const innerWord = wordEl.innerText.replace(/[ \n]/g, "");
-
   // Check and display if won
-  if (innerWord === selectedWord && playable) {
+  const isSolved = selectedWord.split("").every((letter) => correctLetters.includes(letter));
+  if (isSolved && playable) {
     // Mark this word as completed for the current category
     if (!categoryProgress[currentCategory].completedWords.includes(selectedWord)) {
       categoryProgress[currentCategory].completedWords.push(selectedWord);
@@ -526,6 +523,7 @@ function restoreCategoryProgress(category) {
   displayWord();
   wrongLettersEl.innerHTML = `${wrongLetters.map((letter) => `<span>${letter}</span>`).join("")}`;
   syncPartsInstant(wrongLetters.length);
+  updateKeyboardState();
 }
 
 function updatePlayButtonText() {
@@ -661,98 +659,53 @@ function updateCategoryCompletedWords() {
 }
 
 // On-Screen Keyboard Functions
-function showKeyboard() {
-  if (playable) {
-    keyboardOverlay.classList.remove('hidden');
-    keyboardOverlay.classList.add('show');
-    updateKeyboardState();
-  }
-}
-
-function hideKeyboard() {
-  keyboardOverlay.classList.remove('show');
-  setTimeout(() => {
-    keyboardOverlay.classList.add('hidden');
-  }, 300);
-}
-
 function updateKeyboardState() {
   keyboardKeys.forEach(key => {
     const letter = key.getAttribute('data-key');
     
     // Reset all classes
-    key.classList.remove('disabled', 'correct', 'wrong');
+    key.classList.remove('correct', 'wrong');
+    key.disabled = correctLetters.includes(letter) || wrongLetters.includes(letter);
     
     if (correctLetters.includes(letter)) {
-      key.classList.add('correct', 'disabled');
+      key.classList.add('correct');
     } else if (wrongLetters.includes(letter)) {
-      key.classList.add('wrong', 'disabled');
+      key.classList.add('wrong');
     }
   });
 }
 
-function handleKeyboardInput(letter) {
-  if (!playable || correctLetters.includes(letter) || wrongLetters.includes(letter)) {
+function isMenuOpen() {
+  return dialogBox.style.opacity !== "0";
+}
+
+// Shared by the on-screen keys and the physical keyboard
+function guessLetter(letter) {
+  if (!playable || isMenuOpen()) return;
+
+  if (correctLetters.includes(letter) || wrongLetters.includes(letter)) {
+    showNotification();
     return;
   }
-  
+
   // Mark the category as played when the first guess is made
   categoryProgress[currentCategory].played = true;
-  
+
   if (selectedWord.includes(letter)) {
     correctLetters.push(letter);
     displayWord();
   } else {
     wrongLetters.push(letter);
     addWrongLetters();
-    
-    // Check if game should end due to zero moves left
-    if (guesses === 0 && playable) {
-      showGameOverOverlay();
-    }
   }
-  
-  // Update keyboard state after input
+
   updateKeyboardState();
 }
 
-// Detect if device is touch-capable
-function isTouchDevice() {
-  return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0);
-}
-
-document.addEventListener('keydown', (e) => {
-  const key = e.key;
-  if (playable) {
-    // Confirm that key pressed is a letter
-    if (alphaKeys.includes(key)) {
-      // Mark the category as played when the first guess is made
-      categoryProgress[currentCategory].played = true;
-      
-      if (selectedWord.includes(key)) {
-        if (!correctLetters.includes(key)) {
-          correctLetters.push(key);
-          displayWord();
-          
-          // No need to check for wrong letters here as we're handling a correct guess
-        } else {
-          showNotification();
-        }
-      } else {
-        if (!wrongLetters.includes(key)) {
-          wrongLetters.push(key);
-          addWrongLetters();
-          
-          // Check if game should end due to zero moves left
-          if (guesses === 0 && playable) {
-            showGameOverOverlay();
-          }
-        } else {
-          showNotification();
-        }
-      }
-    }
-  }
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const letter = e.key.toLowerCase();
+  if (alphaKeys.includes(letter)) guessLetter(letter);
 });
 
 displayWord();
@@ -967,66 +920,15 @@ document.addEventListener('DOMContentLoaded', () => {
   updatePlayButtonText();
 });
 
-// On-Screen Keyboard Event Listeners
-
-// Word container click/touch to show keyboard
-wordEl.addEventListener('click', function() {
-  showKeyboard();
-});
-
-wordEl.addEventListener('touchstart', function(e) {
-  e.preventDefault(); // Prevent double-firing of events
-  showKeyboard();
-});
-
-// Keyboard key handling (both click and touch)
-keyboardKeys.forEach(key => {
-  // Click handler for mouse/trackpad
-  key.addEventListener('click', function() {
-    const letter = this.getAttribute('data-key');
-    handleKeyboardInput(letter);
-  });
-  
-  // Touch handler for touch devices
-  key.addEventListener('touchstart', function(e) {
-    e.preventDefault(); // Prevent double-firing
-    const letter = this.getAttribute('data-key');
-    handleKeyboardInput(letter);
-  });
-});
-
-// Keyboard close button
-keyboardClose.addEventListener('click', function() {
-  hideKeyboard();
-});
-
-keyboardClose.addEventListener('touchstart', function(e) {
-  e.preventDefault();
-  hideKeyboard();
-});
-
-// Close keyboard when clicking/touching outside of it
-document.addEventListener('click', function(e) {
-  const isClickInside = keyboardOverlay.contains(e.target);
-  const isWordContainer = wordEl.contains(e.target);
-  
-  if (!isClickInside && !isWordContainer && keyboardOverlay.classList.contains('show')) {
-    hideKeyboard();
-  }
-});
-
-document.addEventListener('touchstart', function(e) {
-  const isClickInside = keyboardOverlay.contains(e.target);
-  const isWordContainer = wordEl.contains(e.target);
-  
-  if (!isClickInside && !isWordContainer && keyboardOverlay.classList.contains('show')) {
-    hideKeyboard();
-  }
+// On-screen keyboard
+keyboardKeys.forEach((key) => {
+  key.addEventListener("click", () => guessLetter(key.dataset.key));
 });
 
 // Update keyboard state when game starts/resets
 function resetKeyboardState() {
-  keyboardKeys.forEach(key => {
-    key.classList.remove('disabled', 'correct', 'wrong');
+  keyboardKeys.forEach((key) => {
+    key.disabled = false;
+    key.classList.remove("correct", "wrong");
   });
 }

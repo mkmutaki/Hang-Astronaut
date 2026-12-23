@@ -35,15 +35,15 @@
   }
   
   .game-layout {
-    @apply text-center grid grid-cols-2;
+    @apply text-center grid grid-cols-2 items-center flex-1 min-h-0;
   }
   
   .hangman-container {
-    @apply h-80 w-64 mt-48 m-auto;
+    @apply h-96 w-72 m-auto;
   }
   
   .word-section {
-    @apply h-[19em] mt-64 mr-32;
+    @apply flex flex-col items-center gap-5 px-4;
   }
   
   .popup-overlay {
@@ -51,7 +51,7 @@
   }
   
   .gameover-modal {
-    @apply h-[60%] w-[40%] min-w-[500px] max-w-[700px] p-8 flex items-center justify-center text-slate-100 rounded-3xl relative overflow-hidden;
+    @apply h-auto min-h-[60%] w-[min(92vw,560px)] p-8 flex items-center justify-center text-slate-100 rounded-3xl relative overflow-hidden;
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
     border: 2px solid #475569;
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 100px rgba(71, 85, 105, 0.3);
@@ -266,6 +266,66 @@
 }
 
 /* Game Elements */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.guesses-left span {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.word-container {
+  display: flex;
+  justify-content: center;
+}
+
+.wrong-letters-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+}
+
+/* On-screen keyboard */
+.keyboard {
+  width: 100%;
+  max-width: 520px;
+  margin-top: 0.5rem;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.keyboard-key {
+  flex: 0 1 46px;
+  min-width: 0;
+  height: 46px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f8fafc;
+  background: linear-gradient(135deg, #475569 0%, #334155 100%);
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  touch-action: manipulation;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.keyboard-key:hover:not(:disabled) { background: #64748b; }
+.keyboard-key:active:not(:disabled) { transform: scale(0.94); }
+.keyboard-key:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+.keyboard-key:disabled { cursor: default; }
+.keyboard-key.correct { background: #047857; border-color: #34d399; }
+.keyboard-key.wrong { background: #1e293b; border-color: #7f1d1d; color: #fca5a5; text-decoration: line-through; }
+
 .word-label {
   font-size: 0.95rem;
   font-weight: 700;
@@ -421,18 +481,25 @@ ul li:hover {
 }
 
 .notification-container {
-  background-color: rgba(0, 0, 0, 0.3);
-  border-radius: 10px 10px 0 0;
-  padding: 15px 20px;
-  position: relative;
-  bottom: -120px;
-  transition: transform 300ms ease-in-out;
-  display: none;
+  position: fixed;
+  left: 50%;
+  top: 72px;
+  z-index: 120;
+  padding: 12px 20px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid #475569;
+  border-radius: 10px;
+  opacity: 0;
+  transform: translate(-50%, -20px);
+  width: max-content;
+  max-width: 90vw;
+  transition: transform 300ms ease, opacity 300ms ease;
+  pointer-events: none;
 }
 
-.show {
-  transform: translateY(-50px);
-  display: block;
+.notification-container.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 /* Cosmic Content */
@@ -553,8 +620,32 @@ ul li:hover {
     max-width: 100% !important;
   }
 
-  .game-layout { display: block !important; padding: 10px; margin-top: 60px !important; }
-  .hangman-container { width: 220px !important; height: 260px !important; margin: 80px auto 40px auto !important; }
-  .word-section { height: auto !important; margin: 60px auto auto auto !important; padding: 0 10px; }
-  .letter { width: 25px !important; height: 35px !important; font-size: 18px !important; margin: 0 2px; }
+  .game-layout {
+    display: flex;
+    flex-direction: column;
+    padding: 0 10px 12px;
+  }
+  .hangman-container { flex: 1 1 0; min-height: 150px; max-height: 340px; width: 220px; margin: 0 auto; }
+  .word-section { width: 100%; gap: 10px; padding: 0; }
+  .wrong-letters-container { min-height: 2rem; }
+  .letter { width: 25px; height: 38px; font-size: 20px; margin: 0 2px; }
+  .keyboard-row { gap: 5px; }
+}
+
+/* Phones held sideways: rig and keyboard side by side */
+@media (max-height: 480px) and (orientation: landscape) {
+  .nav-section { padding-top: 4px; padding-bottom: 0; }
+  .home-container .home-button { margin-top: 0.25rem; height: 2.5rem; width: 2.5rem; }
+  .game-layout { display: grid; grid-template-columns: 1fr 2fr; padding: 0 10px 8px; }
+  .hangman-container { width: 180px; height: 230px; min-height: 0; margin: auto; }
+  .word-section { gap: 4px; padding: 0; }
+  .word-label { display: none; }
+  .wrong-letters-container { min-height: 2rem; }
+  .letter { height: 38px; font-size: 22px; }
+  .keyboard { margin-top: 0; }
+  .keyboard-key { height: 40px; }
+  .gameover-modal { min-height: 0; padding: 0; }
+  .gameover-content { padding: 8px 32px; }
+  .gameover-content .status-icon-container, .gameover-content .status-description { display: none; }
+  .gameover-content .reveal-section { padding: 8px 16px; margin-bottom: 12px; }
 }
