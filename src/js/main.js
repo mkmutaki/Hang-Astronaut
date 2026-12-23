@@ -4,10 +4,11 @@ import * as game from "./engine.js";
 import { loadProfile, saveProfile } from "./storage.js";
 import { fillStarfields, fireworks, launchRocket, reducedMotion } from "./effects.js";
 import { addPart, playLoss, showParts } from "./rig.js";
+import { bulbs } from "./bulbs.js";
 import { flyTo, onChoose, renderMap } from "./map.js";
 
 const $ = (id) => document.getElementById(id);
-const screens = { menu: $("menu"), map: $("map"), game: $("game") };
+const screens = { menu: $("menu"), modes: $("modes"), map: $("map"), game: $("game") };
 const keys = [...document.querySelectorAll(".keyboard-key")];
 const TOTAL_STARS = LEVELS.length * game.MAX_STARS;
 
@@ -18,24 +19,12 @@ let round = null; // null while no word is being guessed
 let resultTimer = 0;
 let toastTimer = 0;
 let nextStep = null;
+let previewed = null;
 
 const level = () => LEVELS[levelIndex];
 const modeInfo = () => game.MODES.find((mode) => mode.id === profile.mode);
 
-const modeButtons = game.MODES.map((mode) => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "mode-button";
-  button.innerHTML = `${mode.name} <span class="mode-stars"></span>`;
-  button.addEventListener("click", () => {
-    profile.mode = mode.id;
-    progress = profile.modes[mode.id];
-    saveProfile(profile);
-    openMap();
-  });
-  $("modes").append(button);
-  return { button, mode };
-});
+const canHover = window.matchMedia("(hover: hover)");
 
 //// Screens ////
 
@@ -52,6 +41,40 @@ function openMenu() {
   $("start").querySelector(".button-text").textContent = Object.values(profile.modes).some((entry) => Object.keys(entry.levels).length) ? "CONTINUE JOURNEY" : "BEGIN JOURNEY";
 }
 
+function openModes() {
+  showScreen("modes");
+  previewMode(modeInfo());
+}
+
+// Shows what a mode means beside the list, without choosing it yet.
+function previewMode(mode) {
+  previewed = mode;
+  modeButtons.forEach(({ button, mode: entry }) => button.classList.toggle("previewed", entry === mode));
+  $("mode-bulbs").innerHTML = bulbs(...mode.bulbs);
+  $("mode-about").textContent = mode.about;
+  $("mode-go").textContent = `PLAY ${mode.name.toUpperCase()}`;
+}
+
+function chooseMode(mode) {
+  profile.mode = mode.id;
+  progress = profile.modes[mode.id];
+  saveProfile(profile);
+  openMap();
+}
+
+const modeButtons = game.MODES.map((mode) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "mode-button";
+  button.textContent = mode.name;
+  button.addEventListener("pointerenter", () => previewMode(mode));
+  button.addEventListener("focus", () => previewMode(mode));
+  // Touch screens can't hover, so there a tap previews and PLAY confirms.
+  button.addEventListener("click", () => (canHover.matches ? chooseMode(mode) : previewMode(mode)));
+  $("mode-list").append(button);
+  return { button, mode };
+});
+
 function openMap() {
   showScreen("map");
   const current = LEVELS[game.currentLevelIndex(progress)];
@@ -59,11 +82,7 @@ function openMap() {
   $("map-stars").textContent = `★ ${game.totalStars(progress)}/${TOTAL_STARS}`;
   $("map-score").textContent = `Score ${progress.score}`;
   $("map-go").querySelector(".button-text").textContent = done ? "REPLAY GALAXIES" : `GO TO ${current.name.toUpperCase()}`;
-  modeButtons.forEach(({ button, mode }) => {
-    button.setAttribute("aria-pressed", String(mode.id === profile.mode));
-    button.querySelector(".mode-stars").textContent = `★ ${game.totalStars(profile.modes[mode.id])}`;
-  });
-  $("mode-about").textContent = modeInfo().about;
+  $("map-mode").textContent = modeInfo().name;
   disarmReset();
   renderMap(profile);
 }
@@ -104,7 +123,9 @@ function renderRound(shown) {
   const { cluesLeft } = game.levelState(progress, level().id);
   $("hint").hidden = profile.mode !== "medium" || shown.clueShown;
   $("hint").disabled = !game.canShowClue(progress, level(), profile.mode);
-  $("hint").textContent = cluesLeft ? `💡 Show the clue (${cluesLeft} left)` : "No clues left for now";
+  $("hint").innerHTML = `${bulbs(game.FREE_CLUES, cluesLeft)}<span>${cluesLeft ? "Light up a clue" : "Out of clues"}</span>`;
+  $("hint").setAttribute("aria-label", cluesLeft ? `Show the clue, ${cluesLeft} left` : "Out of clues");
+  $("clue-bulb").innerHTML = shown.clueShown ? bulbs(1, 1) : "";
   $("clue").textContent = shown.clueShown ? game.clueFor(level(), shown.word) : "";
   keys.forEach((key) => {
     const guessed = shown.guessed.includes(key.dataset.key);
@@ -237,8 +258,10 @@ $("hint").addEventListener("click", () => {
   renderRound(round);
 });
 
-$("start").addEventListener("click", openMap);
-$("map-back").addEventListener("click", openMenu);
+$("start").addEventListener("click", openModes);
+$("modes-back").addEventListener("click", openMenu);
+$("mode-go").addEventListener("click", () => chooseMode(previewed));
+$("map-back").addEventListener("click", openModes);
 $("map-go").addEventListener("click", () => openLevel(game.currentLevelIndex(progress)));
 $("game-back").addEventListener("click", openMap);
 $("result-map").addEventListener("click", openMap);

@@ -245,14 +245,49 @@ body {
 :is(button):focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
 
 /* Difficulty */
-.mode-picker { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 12px; }
-.modes { display: flex; gap: 4px; padding: 4px; border: 1px solid #475569; border-radius: 999px; background: rgba(15, 23, 42, 0.8); }
-.mode-button { min-height: 40px; padding: 0 16px; font-weight: 600; white-space: nowrap; color: #cbd5e1; border-radius: 999px; transition: background 0.2s ease; }
-.mode-button:hover { background: #1e293b; }
-.mode-button[aria-pressed="true"] { color: #0f172a; background: #7dd3fc; }
-.mode-stars { margin-left: 4px; font-size: 0.8rem; color: #facc15; }
-.mode-button[aria-pressed="true"] .mode-stars { color: inherit; }
-.mode-about { font-size: 0.875rem; color: #cbd5e1; text-align: center; }
+.mode-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 48px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 48px 64px;
+}
+
+.mode-list { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+
+.mode-button {
+  padding: 8px 20px;
+  font-size: clamp(2rem, 7vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: left;
+  color: #94a3b8;
+  border-left: 4px solid transparent;
+  transition: color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.mode-button.previewed { color: #f8fafc; border-color: #7dd3fc; transform: translateX(10px); }
+
+.mode-detail { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-height: 210px; }
+.mode-about { font-size: clamp(1.1rem, 2.4vw, 1.6rem); line-height: 1.4; color: #e2e8f0; min-height: 2.8em; }
+#mode-go { font-size: 0.95rem; }
+@media (hover: hover) { #mode-go { display: none; } }
+
+/* Clue bulbs */
+.bulbs { display: flex; gap: 14px; }
+.bulb { display: inline-block; width: 18px; flex: none; color: #64748b; }
+.bulbs .bulb { width: 66px; }
+.bulb svg { display: block; width: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bulb .filament { opacity: 0.6; stroke-width: 1.2; }
+.bulb.lit { color: #facc15; filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.75)); }
+.bulbs .bulb.lit { filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.7)); }
+.bulb.lit .glass { fill: #fde047; stroke: #facc15; }
+.bulb.lit .filament { stroke: #a16207; opacity: 1; }
+.bulb.lit .base { stroke: #cbd5e1; }
 
 /* Journey map */
 .map-board { position: relative; flex: 1; min-height: 300px; max-width: 1200px; width: 100%; margin: 0 auto; }
@@ -308,9 +343,13 @@ body {
 .word-section { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 0 16px; min-width: 0; }
 
 .clue-row { min-height: 48px; display: grid; place-items: center; text-align: center; }
-.clue { max-width: 30rem; color: #fde68a; }
+.clue { display: flex; align-items: center; gap: 10px; max-width: 30rem; color: #fde68a; }
+.clue:has(#clue:empty) { display: none; }
 
 .hint-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 14px;
   font-size: 0.875rem;
   font-weight: 600;
@@ -482,14 +521,18 @@ body {
   .gap { flex-basis: 12px; }
   .keyboard { margin-top: 0; }
   .keyboard-row { gap: 5px; }
-  .mode-button { padding: 0 11px; }
+  .mode-layout { gap: 16px; padding: 16px 16px 48px; }
+  .mode-button { padding: 8px 12px; }
+  .mode-button.previewed { transform: none; }
+  .bulbs .bulb { width: 48px; }
   .map-board { min-height: 380px; }
   .planet { width: 52px; height: 52px; font-size: 24px; margin-bottom: 2px; }
   .map-node { margin-top: -26px; }
 }
 
 @media (max-width: 380px) {
-  .mode-button { padding: 0 8px; font-size: 0.875rem; }
+  .mode-button { font-size: 1.5rem; padding: 8px 8px; }
+  #mode-go { padding: 12px 16px; font-size: 0.85rem; white-space: nowrap; }
 }
 
 /* Phones held sideways: rig and keyboard side by side */
@@ -505,8 +548,10 @@ body {
   .menu-icon { display: none; }
   .planet { width: 44px; height: 44px; font-size: 20px; }
   .map-node { margin-top: -22px; font-size: 0.75rem; }
-  .mode-button { min-height: 34px; }
-  .mode-about { display: none; }
+  .mode-layout { padding: 0 32px 12px; }
+  .mode-button { font-size: 2.4rem; }
+  .mode-detail { gap: 8px; min-height: 0; }
+  .bulbs .bulb { width: 40px; }
   .map-board { min-height: 210px; }
   .result-panel { width: min(100%, 640px); padding: 10px 20px; }
   .result-icon { display: none; }

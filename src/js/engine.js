@@ -7,11 +7,12 @@ export const MAX_STARS = WORDS_TO_CLEAR * 3;
 export const FREE_CLUES = 2;
 const PICK_WINDOW = 4;
 
-// Every destination can be played in every mode.
+// Every destination can be played in every mode. `bulbs` is how many light
+// bulbs picture the mode's clues, and how many of them are lit.
 export const MODES = [
-  { id: "easy", name: "Easy", about: "The clue is always showing." },
-  { id: "medium", name: "Medium", about: `${FREE_CLUES} free clues for every ${WORDS_TO_CLEAR} words you solve.` },
-  { id: "hard", name: "Hard", about: "No clues at all." },
+  { id: "easy", name: "Easy", bulbs: [1, 1], about: "The clue is always showing." },
+  { id: "medium", name: "Medium", bulbs: [FREE_CLUES, FREE_CLUES], about: `${FREE_CLUES} free clues for every ${WORDS_TO_CLEAR} words you solve.` },
+  { id: "hard", name: "Hard", bulbs: [1, 0], about: "No clues at all." },
 ];
 
 // The whole save: the chosen mode, and separate progress for each one.

@@ -39,17 +39,32 @@
       </div>
     </section>
 
+    <!-- Difficulty -->
+    <section id="modes" class="screen" hidden>
+      <header class="top-bar">
+        <button type="button" id="modes-back" class="round-button" aria-label="Back to the menu">🏠</button>
+        <h2 class="top-title">Choose your difficulty</h2>
+      </header>
+      <div class="mode-layout">
+        <div id="mode-list" class="mode-list" role="group" aria-label="Difficulty"></div>
+        <div class="mode-detail" aria-live="polite">
+          <div id="mode-bulbs" class="bulbs"></div>
+          <p id="mode-about" class="mode-about"></p>
+          <button type="button" id="mode-go" class="action-button primary-button"></button>
+        </div>
+      </div>
+    </section>
+
     <!-- Journey map -->
     <section id="map" class="screen" hidden>
       <header class="top-bar">
-        <button type="button" id="map-back" class="round-button" aria-label="Back to the menu">🏠</button>
-        <h2 class="top-title">Your journey</h2>
+        <button type="button" id="map-back" class="round-button" aria-label="Back to difficulty">🎚️</button>
+        <div class="top-title">
+          <h2>Your journey</h2>
+          <p id="map-mode" class="level-progress"></p>
+        </div>
         <p class="top-side"><strong id="map-stars"></strong><span id="map-score"></span></p>
       </header>
-      <div class="mode-picker">
-        <div id="modes" class="modes" role="group" aria-label="Difficulty"></div>
-        <p id="mode-about" class="mode-about"></p>
-      </div>
       <div id="map-board" class="map-board">
         <svg class="map-lines" aria-hidden="true">
           <path id="map-route" />
@@ -162,7 +177,7 @@
         <div class="word-section">
           <div class="clue-row">
             <button type="button" id="hint" class="hint-button"></button>
-            <p id="clue" class="clue" role="status"></p>
+            <p class="clue"><span id="clue-bulb"></span><span id="clue" role="status"></span></p>
           </div>
           <ul id="word" class="word-container"></ul>
           <div class="keyboard" role="group" aria-label="Letter keyboard">
