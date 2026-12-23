@@ -244,6 +244,16 @@ body {
 
 :is(button):focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
 
+/* Difficulty */
+.mode-picker { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 12px; }
+.modes { display: flex; gap: 4px; padding: 4px; border: 1px solid #475569; border-radius: 999px; background: rgba(15, 23, 42, 0.8); }
+.mode-button { min-height: 40px; padding: 0 16px; font-weight: 600; white-space: nowrap; color: #cbd5e1; border-radius: 999px; transition: background 0.2s ease; }
+.mode-button:hover { background: #1e293b; }
+.mode-button[aria-pressed="true"] { color: #0f172a; background: #7dd3fc; }
+.mode-stars { margin-left: 4px; font-size: 0.8rem; color: #facc15; }
+.mode-button[aria-pressed="true"] .mode-stars { color: inherit; }
+.mode-about { font-size: 0.875rem; color: #cbd5e1; text-align: center; }
+
 /* Journey map */
 .map-board { position: relative; flex: 1; min-height: 300px; max-width: 1200px; width: 100%; margin: 0 auto; }
 .map-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -309,6 +319,8 @@ body {
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.7);
 }
+
+.hint-button:disabled { color: #94a3b8; border-color: #475569; cursor: default; }
 
 .word-container { display: flex; justify-content: center; width: 100%; }
 
@@ -470,8 +482,14 @@ body {
   .gap { flex-basis: 12px; }
   .keyboard { margin-top: 0; }
   .keyboard-row { gap: 5px; }
+  .mode-button { padding: 0 11px; }
+  .map-board { min-height: 380px; }
   .planet { width: 52px; height: 52px; font-size: 24px; margin-bottom: 2px; }
   .map-node { margin-top: -26px; }
+}
+
+@media (max-width: 380px) {
+  .mode-button { padding: 0 8px; font-size: 0.875rem; }
 }
 
 /* Phones held sideways: rig and keyboard side by side */
@@ -487,6 +505,8 @@ body {
   .menu-icon { display: none; }
   .planet { width: 44px; height: 44px; font-size: 20px; }
   .map-node { margin-top: -22px; font-size: 0.75rem; }
+  .mode-button { min-height: 34px; }
+  .mode-about { display: none; }
   .map-board { min-height: 210px; }
   .result-panel { width: min(100%, 640px); padding: 10px 20px; }
   .result-icon { display: none; }

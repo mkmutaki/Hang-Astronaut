@@ -14,7 +14,11 @@ A space-themed word game you play through like a journey. Solve words, earn star
 
 - Guess the word one letter at a time. Each wrong guess adds a part of the astronaut, and six wrong guesses end the word.
 - Solve five words to clear a destination and unlock the next of seven.
-- Earn up to three stars per word. Wrong guesses and clues cost stars.
+- Earn up to three stars per word. Fewer wrong guesses earn more.
+- Pick a difficulty on the map. Each one keeps its own score, stars and streak, and a destination you unlock in one is open in all three.
+  - **Easy:** the clue is always showing.
+  - **Medium:** two free clues for every five words you solve.
+  - **Hard:** no clues.
 - Losing a word only ends your streak. Your progress is safe.
 - Everything is saved in your browser, even a half-finished word.
 
@@ -25,7 +29,7 @@ Plain JavaScript modules with no framework, [Tailwind CSS](https://tailwindcss.c
 | File in `src/js` | What it does |
 | --- | --- |
 | `levels.js` | The seven destinations, 84 words and their clues |
-| `engine.js` | The rules: guesses, stars, streaks and unlocking |
+| `engine.js` | The rules: guesses, clues, stars, difficulty and unlocking |
 | `storage.js` | Saves progress, and recovers from damaged or blocked storage |
 | `map.js` | The journey map and the rocket's flight |
 | `effects.js` | Rocket launches and fireworks on a canvas |

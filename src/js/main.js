@@ -1,7 +1,7 @@
 // Connects the rules, the saved progress and the screens.
 import { LEVELS } from "./levels.js";
 import * as game from "./engine.js";
-import { loadProgress, saveProgress } from "./storage.js";
+import { loadProfile, saveProfile } from "./storage.js";
 import { fillStarfields, fireworks, launchRocket, reducedMotion } from "./effects.js";
 import { addPart, playLoss, showParts } from "./rig.js";
 import { flyTo, onChoose, renderMap } from "./map.js";
@@ -11,7 +11,8 @@ const screens = { menu: $("menu"), map: $("map"), game: $("game") };
 const keys = [...document.querySelectorAll(".keyboard-key")];
 const TOTAL_STARS = LEVELS.length * game.MAX_STARS;
 
-let progress = loadProgress();
+const profile = loadProfile();
+let progress = profile.modes[profile.mode]; // the chosen mode's own score, stars and words
 let levelIndex = game.currentLevelIndex(progress);
 let round = null; // null while no word is being guessed
 let resultTimer = 0;
@@ -19,6 +20,22 @@ let toastTimer = 0;
 let nextStep = null;
 
 const level = () => LEVELS[levelIndex];
+const modeInfo = () => game.MODES.find((mode) => mode.id === profile.mode);
+
+const modeButtons = game.MODES.map((mode) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "mode-button";
+  button.innerHTML = `${mode.name} <span class="mode-stars"></span>`;
+  button.addEventListener("click", () => {
+    profile.mode = mode.id;
+    progress = profile.modes[mode.id];
+    saveProfile(profile);
+    openMap();
+  });
+  $("modes").append(button);
+  return { button, mode };
+});
 
 //// Screens ////
 
@@ -32,7 +49,7 @@ function showScreen(name) {
 
 function openMenu() {
   showScreen("menu");
-  $("start").querySelector(".button-text").textContent = Object.keys(progress.levels).length ? "CONTINUE JOURNEY" : "BEGIN JOURNEY";
+  $("start").querySelector(".button-text").textContent = Object.values(profile.modes).some((entry) => Object.keys(entry.levels).length) ? "CONTINUE JOURNEY" : "BEGIN JOURNEY";
 }
 
 function openMap() {
@@ -42,8 +59,13 @@ function openMap() {
   $("map-stars").textContent = `★ ${game.totalStars(progress)}/${TOTAL_STARS}`;
   $("map-score").textContent = `Score ${progress.score}`;
   $("map-go").querySelector(".button-text").textContent = done ? "REPLAY GALAXIES" : `GO TO ${current.name.toUpperCase()}`;
+  modeButtons.forEach(({ button, mode }) => {
+    button.setAttribute("aria-pressed", String(mode.id === profile.mode));
+    button.querySelector(".mode-stars").textContent = `★ ${game.totalStars(profile.modes[mode.id])}`;
+  });
+  $("mode-about").textContent = modeInfo().about;
   disarmReset();
-  renderMap(progress);
+  renderMap(profile);
 }
 
 function openLevel(index) {
@@ -56,12 +78,13 @@ function openLevel(index) {
 
 function startRound() {
   showScreen("game");
-  round = game.openRound(progress, level());
-  saveProgress(progress);
+  round = game.openRound(progress, level(), profile.mode);
+  saveProfile(profile);
   $("level-name").textContent = `${level().icon} ${level().name}`;
-  $("level-progress").textContent = game.isCleared(progress, level().id)
+  const place = game.isCleared(progress, level().id)
     ? `★ ${game.levelStars(progress, level().id)}/${game.MAX_STARS}`
     : `Word ${game.solvedCount(progress, level().id) + 1} of ${game.WORDS_TO_CLEAR}`;
+  $("level-progress").textContent = `${modeInfo().name} · ${place}`;
   $("streak").textContent = progress.streak > 1 ? `🔥 ${progress.streak} in a row` : "";
   showParts(game.wrongLetters(round).length);
   renderRound(round);
@@ -78,8 +101,11 @@ function renderRound(shown) {
   $("guesses-left").textContent = `${game.guessesLeft(shown)}/${game.MAX_WRONG}`;
   $("guesses-left").classList.toggle("danger", game.guessesLeft(shown) <= 2);
 
-  $("hint").hidden = shown.hintUsed;
-  $("clue").textContent = shown.hintUsed ? game.clueFor(level(), shown.word) : "";
+  const { cluesLeft } = game.levelState(progress, level().id);
+  $("hint").hidden = profile.mode !== "medium" || shown.clueShown;
+  $("hint").disabled = !game.canShowClue(progress, level(), profile.mode);
+  $("hint").textContent = cluesLeft ? `💡 Show the clue (${cluesLeft} left)` : "No clues left for now";
+  $("clue").textContent = shown.clueShown ? game.clueFor(level(), shown.word) : "";
   keys.forEach((key) => {
     const guessed = shown.guessed.includes(key.dataset.key);
     key.disabled = guessed;
@@ -96,7 +122,7 @@ function guessLetter(letter) {
     toast("You have already entered this letter");
     return;
   }
-  saveProgress(progress);
+  saveProfile(profile);
   if (outcome.type === "miss" || outcome.type === "loss") addPart(game.wrongLetters(played).length);
   renderRound(played);
   if (outcome.type === "win") finish(() => showWin(outcome), launchRocket);
@@ -149,7 +175,7 @@ function showWin(outcome) {
     showResult({
       ...shared,
       title: "JOURNEY COMPLETE",
-      message: `You crossed the universe with ${game.totalStars(progress)} of ${TOTAL_STARS} stars.`,
+      message: `You crossed the universe on ${modeInfo().name} with ${game.totalStars(progress)} of ${TOTAL_STARS} stars.`,
       next: "SEE YOUR MAP",
       action: openMap,
     });
@@ -193,7 +219,7 @@ function showLoss(outcome) {
 
 function disarmReset() {
   $("reset").dataset.armed = "";
-  $("reset").textContent = "Start over";
+  $("reset").textContent = `Start ${modeInfo().name} over`;
 }
 
 //// Events ////
@@ -206,9 +232,8 @@ document.addEventListener("keydown", (event) => {
 keys.forEach((key) => key.addEventListener("click", () => guessLetter(key.dataset.key)));
 
 $("hint").addEventListener("click", () => {
-  if (!round) return;
-  round.hintUsed = true;
-  saveProgress(progress);
+  if (!round || !game.showClue(progress, level(), profile.mode)) return;
+  saveProfile(profile);
   renderRound(round);
 });
 
@@ -223,11 +248,11 @@ onChoose(openLevel);
 $("reset").addEventListener("click", () => {
   if (!$("reset").dataset.armed) {
     $("reset").dataset.armed = "true";
-    $("reset").textContent = "Tap again to erase all progress";
+    $("reset").textContent = `Tap again to erase your ${modeInfo().name} progress`;
     return;
   }
-  progress = game.newProgress();
-  saveProgress(progress);
+  progress = profile.modes[profile.mode] = game.newProgress();
+  saveProfile(profile);
   openMap();
 });
 

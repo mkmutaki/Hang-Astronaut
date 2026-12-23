@@ -4,19 +4,35 @@ import { LEVELS } from "./levels.js";
 export const MAX_WRONG = 6;
 export const WORDS_TO_CLEAR = 5;
 export const MAX_STARS = WORDS_TO_CLEAR * 3;
+export const FREE_CLUES = 2;
 const PICK_WINDOW = 4;
+
+// Every destination can be played in every mode.
+export const MODES = [
+  { id: "easy", name: "Easy", about: "The clue is always showing." },
+  { id: "medium", name: "Medium", about: `${FREE_CLUES} free clues for every ${WORDS_TO_CLEAR} words you solve.` },
+  { id: "hard", name: "Hard", about: "No clues at all." },
+];
+
+// The whole save: the chosen mode, and separate progress for each one.
+export const newProfile = () => ({
+  mode: "easy",
+  modes: Object.fromEntries(MODES.map(({ id }) => [id, newProgress()])),
+});
 
 export const newProgress = () => ({ score: 0, streak: 0, bestStreak: 0, lastWord: null, levels: {} });
 
 export function levelState(progress, levelId) {
-  return (progress.levels[levelId] ??= { solved: {}, round: null });
+  return (progress.levels[levelId] ??= { solved: {}, round: null, cluesLeft: FREE_CLUES, wins: 0 });
 }
 
 export const solvedCount = (progress, levelId) => Object.keys(progress.levels[levelId]?.solved ?? {}).length;
 
 export const isCleared = (progress, levelId) => solvedCount(progress, levelId) >= WORDS_TO_CLEAR;
 
-export const isUnlocked = (progress, index) => index === 0 || isCleared(progress, LEVELS[index - 1].id);
+// Clearing a destination in any mode opens the next one in all of them.
+export const isUnlocked = (profile, index) =>
+  index === 0 || Object.values(profile.modes).some((progress) => isCleared(progress, LEVELS[index - 1].id));
 
 // A destination's stars are its best five words, so replaying can only help.
 export function levelStars(progress, levelId) {
@@ -49,13 +65,26 @@ export function pickWord(progress, level, random = Math.random) {
 }
 
 // Returns the unfinished round if there is one, otherwise starts a new one.
-export function openRound(progress, level, random = Math.random) {
+export function openRound(progress, level, mode, random = Math.random) {
   const state = levelState(progress, level.id);
   if (!state.round) {
-    state.round = { word: pickWord(progress, level, random), guessed: [], hintUsed: false };
+    state.round = { word: pickWord(progress, level, random), guessed: [], clueShown: mode === "easy" };
     progress.lastWord = state.round.word;
   }
   return state.round;
+}
+
+export const canShowClue = (progress, level, mode) => {
+  const { round, cluesLeft } = levelState(progress, level.id);
+  return mode === "medium" && !!round && !round.clueShown && cluesLeft > 0;
+};
+
+export function showClue(progress, level, mode) {
+  if (!canShowClue(progress, level, mode)) return false;
+  const state = levelState(progress, level.id);
+  state.round.clueShown = true;
+  state.cluesLeft -= 1;
+  return true;
 }
 
 export const clueFor = (level, word) => level.words.find((entry) => entry.word === word).clue;
@@ -68,8 +97,7 @@ export const isSolved = (round) => [...round.word].every((char) => char === " " 
 
 export function starsFor(round) {
   const wrong = wrongLetters(round).length;
-  const stars = wrong <= 1 ? 3 : wrong <= 3 ? 2 : 1;
-  return Math.max(1, stars - (round.hintUsed ? 1 : 0));
+  return wrong <= 1 ? 3 : wrong <= 3 ? 2 : 1;
 }
 
 // Applies one guess. Returns { type } where type is "repeat", "hit", "miss",
@@ -95,6 +123,8 @@ export function guess(progress, level, letter) {
   progress.score += points;
   state.solved[round.word] = Math.max(stars, state.solved[round.word] ?? 0);
   state.round = null;
+  state.wins += 1;
+  if (state.wins % WORDS_TO_CLEAR === 0) state.cluesLeft = FREE_CLUES;
 
   return {
     type: "win",

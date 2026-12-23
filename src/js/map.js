@@ -4,7 +4,7 @@ import { MAX_STARS, WORDS_TO_CLEAR, currentLevelIndex, isCleared, isUnlocked, le
 import { burst, reducedMotion } from "./effects.js";
 
 // Percent positions. Phones climb upward; wide screens fly left to right.
-const WIDE = [[8, 72], [22, 32], [36, 70], [50, 30], [64, 68], [78, 30], [92, 62]];
+const WIDE = [[10, 72], [22, 32], [36, 70], [50, 30], [64, 68], [78, 30], [90, 62]];
 const TALL = [[24, 84], [74, 73], [26, 60], [74, 48], [26, 35], [74, 23], [34, 9]];
 
 const board = document.getElementById("map-board");
@@ -30,7 +30,7 @@ export function onChoose(handler) {
 
 function points() {
   const { width, height } = board.getBoundingClientRect();
-  const layout = width > height ? WIDE : TALL;
+  const layout = width > 600 && width > height ? WIDE : TALL;
   return layout.map(([x, y]) => [(x / 100) * width, (y / 100) * height]);
 }
 
@@ -66,11 +66,12 @@ function setDistance(distance, total, flying = false) {
   flown.style.strokeDasharray = `${distance} ${total}`;
 }
 
-export function renderMap(progress) {
+export function renderMap(profile) {
   cancelAnimationFrame(flight);
+  const progress = profile.modes[profile.mode];
   const current = currentLevelIndex(progress);
   nodes.forEach(({ node, level, index }) => {
-    const open = isUnlocked(progress, index);
+    const open = isUnlocked(profile, index);
     const cleared = isCleared(progress, level.id);
     node.disabled = !open;
     node.classList.toggle("cleared", cleared);

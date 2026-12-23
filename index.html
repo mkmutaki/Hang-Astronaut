@@ -46,6 +46,10 @@
         <h2 class="top-title">Your journey</h2>
         <p class="top-side"><strong id="map-stars"></strong><span id="map-score"></span></p>
       </header>
+      <div class="mode-picker">
+        <div id="modes" class="modes" role="group" aria-label="Difficulty"></div>
+        <p id="mode-about" class="mode-about"></p>
+      </div>
       <div id="map-board" class="map-board">
         <svg class="map-lines" aria-hidden="true">
           <path id="map-route" />
@@ -59,7 +63,7 @@
             <span class="button-text">GO</span>
             <span class="button-shimmer" aria-hidden="true"></span>
           </button>
-        <button type="button" id="reset" class="text-button">Start over</button>
+        <button type="button" id="reset" class="text-button"></button>
       </footer>
     </section>
 
@@ -157,7 +161,7 @@
         </div>
         <div class="word-section">
           <div class="clue-row">
-            <button type="button" id="hint" class="hint-button">💡 Show a clue (costs one star)</button>
+            <button type="button" id="hint" class="hint-button"></button>
             <p id="clue" class="clue" role="status"></p>
           </div>
           <ul id="word" class="word-container"></ul>
