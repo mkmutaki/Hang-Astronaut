@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hang-Astronaut</title>
     <meta name="description" content="A space word game. Solve words, earn stars and fly from Earth to the galaxies." />
+    <meta name="theme-color" content="#000000" />
     <meta property="og:title" content="Hang-Astronaut" />
     <meta property="og:description" content="Solve words, earn stars and fly from Earth to the galaxies." />
     <link rel="icon" href="./Images/favicon.svg" type="image/svg+xml" />
@@ -14,35 +15,32 @@
   </head>
 
   <body class="font-Exo">
-    <video autoplay loop muted playsinline poster="./Images/space-bg-poster.jpg" class="back-video" aria-hidden="true">
-      <source src="./Images/space-bg.mp4" type="video/mp4" />
-    </video>
+    <!-- Line icons, used with <use href="#i-..."> -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" /></symbol>
+      <symbol id="i-modes" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6" /><circle cx="8" cy="17" r="2.6" /></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="2.5" /><circle cx="18.5" cy="6" r="2.5" /><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.6 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6L2.5 9.6l6.6-.9z" /></symbol>
+    </svg>
+
+    <canvas id="space" aria-hidden="true"></canvas>
 
     <!-- Menu -->
-    <section id="menu" class="screen centered">
-      <div class="panel menu-panel">
-        <div class="animated-stars" aria-hidden="true"></div>
-        <div class="floating-planet planet-1" aria-hidden="true"></div>
-        <div class="floating-planet planet-2" aria-hidden="true"></div>
-        <div class="floating-planet planet-3" aria-hidden="true"></div>
-        <div class="panel-content">
-          <div class="menu-icon" aria-hidden="true">🚀</div>
-          <h1 class="game-title">HANG<span>ASTRONAUT</span></h1>
-          <p class="panel-text">Solve words, earn stars and fly from Earth to the galaxies.</p>
-          <button type="button" id="start" class="action-button primary-button">
-            <span class="button-icon" aria-hidden="true">🎮</span>
-            <span class="button-text">BEGIN JOURNEY</span>
-            <span class="button-shimmer" aria-hidden="true"></span>
-          </button>
-          <p class="panel-note">Your progress is saved in this browser.</p>
-        </div>
+    <section id="menu" class="screen menu">
+      <div class="menu-content">
+        <h1 class="game-title"><span>Hang</span> <span>Astronaut</span></h1>
+        <p class="lead">Solve words, earn stars and fly from Earth to the galaxies.</p>
+        <button type="button" id="start" class="button primary"><span class="button-text">Begin journey</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>
+        <p class="note">Your progress is saved in this browser.</p>
       </div>
     </section>
 
     <!-- Difficulty -->
     <section id="modes" class="screen" hidden>
       <header class="top-bar">
-        <button type="button" id="modes-back" class="round-button" aria-label="Back to the menu">🏠</button>
+        <button type="button" id="modes-back" class="nav-button" aria-label="Back to the menu"><svg class="icon" aria-hidden="true"><use href="#i-home" /></svg><span>Home</span></button>
         <h2 class="top-title">Choose your difficulty</h2>
       </header>
       <div class="mode-layout">
@@ -50,7 +48,7 @@
         <div class="mode-detail" aria-live="polite">
           <div id="mode-bulbs" class="bulbs"></div>
           <p id="mode-about" class="mode-about"></p>
-          <button type="button" id="mode-go" class="action-button primary-button"></button>
+          <button type="button" id="mode-go" class="button primary"><span class="button-text">Play</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>
         </div>
       </div>
     </section>
@@ -58,12 +56,12 @@
     <!-- Journey map -->
     <section id="map" class="screen" hidden>
       <header class="top-bar">
-        <button type="button" id="map-back" class="round-button" aria-label="Back to difficulty">🎚️</button>
+        <button type="button" id="map-back" class="nav-button" aria-label="Back to difficulty"><svg class="icon" aria-hidden="true"><use href="#i-modes" /></svg><span>Difficulty</span></button>
         <div class="top-title">
           <h2>Your journey</h2>
-          <p id="map-mode" class="level-progress"></p>
+          <p id="map-mode" class="top-detail"></p>
         </div>
-        <p class="top-side"><strong id="map-stars"></strong><span id="map-score"></span></p>
+        <p class="top-side"><strong class="with-star"><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg><span id="map-stars"></span></strong><span id="map-score"></span></p>
       </header>
       <div id="map-board" class="map-board">
         <svg class="map-lines" aria-hidden="true">
@@ -73,11 +71,7 @@
         <span id="map-rocket" class="map-rocket" aria-hidden="true">🚀</span>
       </div>
       <footer class="map-footer">
-        <button type="button" id="map-go" class="action-button primary-button">
-            <span class="button-icon" aria-hidden="true">🧭</span>
-            <span class="button-text">GO</span>
-            <span class="button-shimmer" aria-hidden="true"></span>
-          </button>
+        <button type="button" id="map-go" class="button primary"><span class="button-text">Go</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>
         <button type="button" id="reset" class="text-button"></button>
       </footer>
     </section>
@@ -85,17 +79,20 @@
     <!-- Game -->
     <main id="game" class="screen" hidden>
       <header class="top-bar">
-        <button type="button" id="game-back" class="round-button" aria-label="Back to the map">🗺️</button>
+        <button type="button" id="game-back" class="nav-button" aria-label="Back to the map"><svg class="icon" aria-hidden="true"><use href="#i-map" /></svg><span>Map</span></button>
         <div class="top-title">
           <h2 id="level-name"></h2>
-          <p id="level-progress" class="level-progress"></p>
+          <p id="level-progress" class="top-detail"></p>
         </div>
-        <p class="top-side"><strong id="guesses-left" role="status" aria-label="Guesses left"></strong><span id="streak"></span></p>
+        <div class="top-side">
+          <p id="guesses-left" class="guesses" role="status"></p>
+          <span id="streak"></span>
+        </div>
       </header>
 
       <div class="game-layout">
         <div class="hangman-container">
-        <svg class="gantry-rig" viewBox="0 0 260 340" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Astronaut dangling from a gantry crane">
+          <svg class="gantry-rig" viewBox="0 0 260 340" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Astronaut dangling from a gantry crane">
           <defs>
             <linearGradient id="metalGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#94a3b8" />
@@ -221,33 +218,18 @@
 
     <!-- Result of a word -->
     <section id="result" class="result" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
-      <div class="panel result-panel">
-        <div class="animated-stars" aria-hidden="true"></div>
-        <div class="floating-planet planet-1" aria-hidden="true"></div>
-        <div class="floating-planet planet-2" aria-hidden="true"></div>
-        <div class="floating-planet planet-3" aria-hidden="true"></div>
-        <div class="panel-content">
-          <div id="result-icon" class="result-icon" aria-hidden="true"></div>
-          <h2 id="result-title" class="result-title"></h2>
-          <div id="result-stars" class="result-stars" role="img"><span>★</span><span>★</span><span>★</span></div>
-          <p id="result-points" class="result-points"></p>
-          <p id="result-message" class="panel-text"></p>
-          <div class="result-word">
-            <strong id="result-word"></strong>
-            <p id="result-fact"></p>
-          </div>
-          <div class="result-actions">
-          <button type="button" id="result-map" class="action-button secondary-button">
-            <span class="button-icon" aria-hidden="true">🗺️</span>
-            <span class="button-text">MAP</span>
-            <span class="button-shimmer" aria-hidden="true"></span>
-          </button>
-          <button type="button" id="result-next" class="action-button primary-button">
-            <span class="button-icon" aria-hidden="true">🚀</span>
-            <span class="button-text">NEXT</span>
-            <span class="button-shimmer" aria-hidden="true"></span>
-          </button>
-          </div>
+      <div class="result-panel">
+        <div id="result-stars" class="result-stars" role="img"><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg></div>
+        <h2 id="result-title" class="result-title"></h2>
+        <p id="result-message" class="result-message"></p>
+        <div class="result-word">
+          <strong id="result-word"></strong>
+          <p id="result-fact"></p>
+        </div>
+        <p id="result-points" class="result-points"></p>
+        <div class="result-actions">
+          <button type="button" id="result-map" class="button quiet"><svg class="icon" aria-hidden="true"><use href="#i-map" /></svg><span class="button-text">Map</span></button>
+          <button type="button" id="result-next" class="button primary"><span class="button-text">Next</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>
         </div>
       </div>
     </section>

@@ -4,7 +4,6 @@ export const LEVELS = [
   {
     id: "earth",
     name: "Earth from Space",
-    icon: "🌍",
     color: "#0ea5e9",
     words: [
       ["clouds", "They cover about two thirds of the planet at any moment."],
@@ -24,7 +23,6 @@ export const LEVELS = [
   {
     id: "gear",
     name: "Astro Gear",
-    icon: "🧑‍🚀",
     color: "#f59e0b",
     words: [
       ["helmet", "Its gold-coated visor blocks harsh sunlight."],
@@ -44,7 +42,6 @@ export const LEVELS = [
   {
     id: "planets",
     name: "Planets",
-    icon: "🪐",
     color: "#f97316",
     words: [
       ["mars", "Home of Olympus Mons, the tallest known volcano."],
@@ -64,7 +61,6 @@ export const LEVELS = [
   {
     id: "tech",
     name: "Space Tech",
-    icon: "🛰️",
     color: "#22c55e",
     words: [
       ["rocket", "It throws exhaust down so that it can go up."],
@@ -84,7 +80,6 @@ export const LEVELS = [
   {
     id: "missions",
     name: "Space Missions",
-    icon: "🚀",
     color: "#ef4444",
     words: [
       ["apollo", "It put the first people on the Moon."],
@@ -104,7 +99,6 @@ export const LEVELS = [
   {
     id: "phenomena",
     name: "Celestial Phenomena",
-    icon: "☄️",
     color: "#a855f7",
     words: [
       ["comet", "A dirty snowball that grows a tail near the Sun."],
@@ -124,7 +118,6 @@ export const LEVELS = [
   {
     id: "galaxies",
     name: "Galaxies",
-    icon: "🌌",
     color: "#ec4899",
     words: [
       ["milky way", "The one we live in."],

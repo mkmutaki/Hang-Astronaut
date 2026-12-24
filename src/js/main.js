@@ -2,10 +2,10 @@
 import { LEVELS } from "./levels.js";
 import * as game from "./engine.js";
 import { loadProfile, saveProfile } from "./storage.js";
-import { fillStarfields, fireworks, launchRocket, reducedMotion } from "./effects.js";
+import { fireworks, launchRocket, reducedMotion } from "./effects.js";
 import { addPart, playLoss, showParts } from "./rig.js";
 import { bulbs, modeBulb } from "./bulbs.js";
-import { flyTo, onChoose, renderMap } from "./map.js";
+import { flyTo, onChoose, renderMap, setPortrait } from "./map.js";
 
 const $ = (id) => document.getElementById(id);
 const screens = { menu: $("menu"), modes: $("modes"), map: $("map"), game: $("game") };
@@ -20,13 +20,32 @@ let resultTimer = 0;
 let toastTimer = 0;
 let nextStep = null;
 let previewed = null;
+let currentScreen = "menu";
 
 const level = () => LEVELS[levelIndex];
 const modeInfo = () => game.MODES.find((mode) => mode.id === profile.mode);
 
+// The 3D scene loads after the game, so a slow connection or a browser
+// without WebGL still gets a playable game on a plain starry sky.
+let backdrop = null;
+import("./backdrop.js").then(
+  (scene) => {
+    backdrop = scene;
+    backdrop.start(currentScreen, worldFor(currentScreen));
+    backdrop.paintPortraits(setPortrait);
+  },
+  () => document.body.classList.add("space-plain")
+);
+
 const canHover = window.matchMedia("(hover: hover)");
 
+const segments = (total, filled) => `<span class="segments" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i${i < filled ? ' class="on"' : ""}></i>`).join("")}</span>`;
+const spoken = (text) => `<span class="spoken">${text}</span>`;
+
 //// Screens ////
+
+// The journey starts from Earth; the game shows the destination being played.
+const worldFor = (name) => (name === "game" ? level().id : name === "map" ? LEVELS[game.currentLevelIndex(progress)].id : "earth");
 
 function showScreen(name) {
   clearTimeout(resultTimer);
@@ -34,11 +53,13 @@ function showScreen(name) {
   screens.game.inert = false;
   if (name !== "game") round = null;
   for (const [key, element] of Object.entries(screens)) element.hidden = key !== name;
+  currentScreen = name;
+  backdrop?.show(name, worldFor(name));
 }
 
 function openMenu() {
   showScreen("menu");
-  $("start").querySelector(".button-text").textContent = Object.values(profile.modes).some((entry) => Object.keys(entry.levels).length) ? "CONTINUE JOURNEY" : "BEGIN JOURNEY";
+  $("start").querySelector(".button-text").textContent = Object.values(profile.modes).some((entry) => Object.keys(entry.levels).length) ? "Continue journey" : "Begin journey";
 }
 
 function openModes() {
@@ -52,7 +73,7 @@ function previewMode(mode) {
   modeButtons.forEach(({ button, mode: entry }) => button.classList.toggle("previewed", entry === mode));
   $("mode-bulbs").innerHTML = modeBulb(mode.bulb);
   $("mode-about").textContent = mode.about;
-  $("mode-go").textContent = `PLAY ${mode.name.toUpperCase()}`;
+  $("mode-go").querySelector(".button-text").textContent = `Play ${mode.name}`;
 }
 
 function chooseMode(mode) {
@@ -79,9 +100,9 @@ function openMap() {
   showScreen("map");
   const current = LEVELS[game.currentLevelIndex(progress)];
   const done = LEVELS.every((entry) => game.isCleared(progress, entry.id));
-  $("map-stars").textContent = `★ ${game.totalStars(progress)}/${TOTAL_STARS}`;
+  $("map-stars").textContent = `${game.totalStars(progress)}/${TOTAL_STARS}`;
   $("map-score").textContent = `Score ${progress.score}`;
-  $("map-go").querySelector(".button-text").textContent = done ? "REPLAY GALAXIES" : `GO TO ${current.name.toUpperCase()}`;
+  $("map-go").querySelector(".button-text").textContent = done ? `Replay ${current.name}` : `Go to ${current.name}`;
   $("map-mode").textContent = modeInfo().name;
   disarmReset();
   renderMap(profile);
@@ -89,8 +110,8 @@ function openMap() {
 
 function openLevel(index) {
   levelIndex = index;
-  showScreen("game");
   startRound();
+  backdrop?.warp(0.9);
 }
 
 //// Playing ////
@@ -99,12 +120,12 @@ function startRound() {
   showScreen("game");
   round = game.openRound(progress, level(), profile.mode);
   saveProfile(profile);
-  $("level-name").textContent = `${level().icon} ${level().name}`;
-  const place = game.isCleared(progress, level().id)
-    ? `★ ${game.levelStars(progress, level().id)}/${game.MAX_STARS}`
-    : `Word ${game.solvedCount(progress, level().id) + 1} of ${game.WORDS_TO_CLEAR}`;
-  $("level-progress").textContent = `${modeInfo().name} · ${place}`;
-  $("streak").textContent = progress.streak > 1 ? `🔥 ${progress.streak} in a row` : "";
+  $("level-name").textContent = level().name;
+  const solved = game.solvedCount(progress, level().id);
+  $("level-progress").innerHTML = game.isCleared(progress, level().id)
+    ? `${modeInfo().name}<span>${game.levelStars(progress, level().id)} of ${game.MAX_STARS} stars</span>`
+    : `${modeInfo().name}${segments(game.WORDS_TO_CLEAR, solved)}<span>Word ${solved + 1} of ${game.WORDS_TO_CLEAR}</span>`;
+  $("streak").textContent = progress.streak > 1 ? `${progress.streak} in a row` : "";
   showParts(game.wrongLetters(round).length);
   renderRound(round);
 }
@@ -117,8 +138,9 @@ function renderRound(shown) {
     "aria-label",
     [...shown.word].map((char) => (char === " " ? "space" : shown.guessed.includes(char) ? char : "blank")).join(" ")
   );
-  $("guesses-left").textContent = `${game.guessesLeft(shown)}/${game.MAX_WRONG}`;
-  $("guesses-left").classList.toggle("danger", game.guessesLeft(shown) <= 2);
+  const left = game.guessesLeft(shown);
+  $("guesses-left").innerHTML = `${segments(game.MAX_WRONG, left)}<strong>${left}</strong>${spoken(` ${left === 1 ? "guess" : "guesses"} left`)}`;
+  $("guesses-left").classList.toggle("danger", left <= 2);
 
   const { cluesLeft } = game.levelState(progress, level().id);
   $("hint").hidden = profile.mode !== "medium" || shown.clueShown;
@@ -146,7 +168,10 @@ function guessLetter(letter) {
   saveProfile(profile);
   if (outcome.type === "miss" || outcome.type === "loss") addPart(game.wrongLetters(played).length);
   renderRound(played);
-  if (outcome.type === "win") finish(() => showWin(outcome), launchRocket);
+  if (outcome.type === "win") {
+    backdrop?.warp(outcome.levelUp ? 1.6 : 0.8);
+    finish(() => showWin(outcome), launchRocket);
+  }
   if (outcome.type === "loss") finish(() => showLoss(outcome), playLoss);
 }
 
@@ -170,7 +195,6 @@ function toast(message) {
 function showResult({ won, title, message, word, stars = 0, points = "", next, action }) {
   const result = $("result");
   result.classList.toggle("won", won);
-  $("result-icon").textContent = won ? "🎉" : "💫";
   $("result-title").textContent = title;
   $("result-message").textContent = message;
   $("result-word").textContent = word;
@@ -195,9 +219,9 @@ function showWin(outcome) {
     fireworks(10);
     showResult({
       ...shared,
-      title: "JOURNEY COMPLETE",
+      title: "Journey complete",
       message: `You crossed the universe on ${modeInfo().name} with ${game.totalStars(progress)} of ${TOTAL_STARS} stars.`,
-      next: "SEE YOUR MAP",
+      next: "See your map",
       action: openMap,
     });
   } else if (outcome.levelUp) {
@@ -205,9 +229,9 @@ function showWin(outcome) {
     fireworks();
     showResult({
       ...shared,
-      title: "LEVEL UP!",
+      title: "Level up",
       message: `${level().name} cleared with ${game.levelStars(progress, level().id)} of ${game.MAX_STARS} stars. Next stop: ${target.name}.`,
-      next: "FLY ON",
+      next: "Fly on",
       action: () => {
         openMap();
         flyTo(from, from + 1);
@@ -217,9 +241,9 @@ function showWin(outcome) {
     const left = game.WORDS_TO_CLEAR - game.solvedCount(progress, level().id);
     showResult({
       ...shared,
-      title: "WORD SOLVED",
+      title: "Word solved",
       message: left > 0 ? `${left} more ${left === 1 ? "word" : "words"} to the next destination.` : "This destination is cleared. You're playing for stars.",
-      next: "NEXT WORD",
+      next: "Next word",
       action: startRound,
     });
   }
@@ -228,10 +252,10 @@ function showWin(outcome) {
 function showLoss(outcome) {
   showResult({
     won: false,
-    title: "ADRIFT",
+    title: "Adrift",
     message: "Your journey is safe. Catch your breath and try another word.",
     word: outcome.word,
-    next: "TRY ANOTHER",
+    next: "Try another",
     action: startRound,
   });
 }
@@ -279,5 +303,4 @@ $("reset").addEventListener("click", () => {
   openMap();
 });
 
-fillStarfields();
 openMenu();

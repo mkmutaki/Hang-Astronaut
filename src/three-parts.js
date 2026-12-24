@@ -1,0 +1,27 @@
+// The parts of three.js the game uses. `npm run vendor` bundles them into
+// vendor/three.min.js, so the site needs no build step or CDN to show them.
+export {
+  AdditiveBlending,
+  BackSide,
+  BufferAttribute,
+  BufferGeometry,
+  DoubleSide,
+  Group,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  LineSegments,
+  Mesh,
+  OrthographicCamera,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Points,
+  RepeatWrapping,
+  RingGeometry,
+  Scene,
+  ShaderMaterial,
+  SphereGeometry,
+  TextureLoader,
+  Vector3,
+  WebGLRenderer,
+  WebGLRenderTarget,
+} from "three";

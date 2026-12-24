@@ -19,10 +19,17 @@ const nodes = LEVELS.map((level, index) => {
   node.type = "button";
   node.className = "map-node";
   node.style.setProperty("--planet", level.color);
-  node.innerHTML = `<span class="planet" aria-hidden="true"></span><span class="node-name">${level.name}</span><span class="node-status"></span>`;
+  node.innerHTML = `<span class="planet" aria-hidden="true"><svg class="icon node-lock"><use href="#i-lock" /></svg></span><span class="node-name">${level.name}</span><span class="node-status"></span>`;
   board.append(node);
   return { node, level, index };
 });
+
+// Swaps the plain color discs for pictures of the 3D worlds once they're ready.
+export function setPortrait(id, url) {
+  const planet = nodes.find(({ level }) => level.id === id).node.querySelector(".planet");
+  planet.style.backgroundImage = `url(${url})`;
+  planet.classList.add("painted");
+}
 
 export function onChoose(handler) {
   nodes.forEach(({ node, index }) => node.addEventListener("click", () => handler(index)));
@@ -76,11 +83,11 @@ export function renderMap(profile) {
     node.disabled = !open;
     node.classList.toggle("cleared", cleared);
     node.classList.toggle("current", index === current && !cleared);
-    node.querySelector(".planet").textContent = open ? level.icon : "🔒";
+    node.querySelector(".node-lock").toggleAttribute("hidden", open);
     node.querySelector(".node-status").textContent = cleared
-      ? `★ ${levelStars(progress, level.id)}/${MAX_STARS}`
+      ? `${levelStars(progress, level.id)} of ${MAX_STARS} stars`
       : open
-        ? `${solvedCount(progress, level.id)}/${WORDS_TO_CLEAR} words`
+        ? `${solvedCount(progress, level.id)} of ${WORDS_TO_CLEAR} words`
         : "Locked";
   });
   rocketAt = current;

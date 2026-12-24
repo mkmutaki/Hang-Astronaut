@@ -121,15 +121,3 @@ export function fireworks(rounds = 5) {
     setTimeout(() => burst(window.innerWidth * between(0.15, 0.85), window.innerHeight * between(0.15, 0.6), 60), i * 260);
   }
 }
-
-export function fillStarfields() {
-  document.querySelectorAll(".animated-stars").forEach((field) => {
-    for (let i = 0; i < 60; i++) {
-      const star = document.createElement("div");
-      const size = between(0.5, 2.5);
-      star.className = "star";
-      star.style.cssText = `left:${between(0, 100)}%;top:${between(0, 100)}%;width:${size}px;height:${size}px;animation-delay:${between(0, 4)}s;animation-duration:${between(3, 6)}s`;
-      field.append(star);
-    }
-  });
-}
