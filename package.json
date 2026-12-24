@@ -8,9 +8,11 @@
     "autoprefixer": "^10.4.21",
     "critical": "^7.2.1",
     "cssnano": "^7.0.7",
+    "esbuild": "^0.28.2",
     "postcss": "^8.4.24",
     "postcss-cli": "^10.1.0",
-    "purgecss": "^7.0.2"
+    "purgecss": "^7.0.2",
+    "three": "^0.188.0"
   },
   "scripts": {
     "watch": "npx tailwindcss -i ./src/style.css -o ./build/output-minify.css --watch --minify",
@@ -18,7 +20,8 @@
     "gzip": "gzip -c ./build/output-minify.css > ./build/output-minify.css.gz",
     "build": "npm run minify && npm run gzip",
     "test": "node --test",
-    "start": "npx --yes http-server -c-1 ."
+    "start": "npx --yes http-server -c-1 .",
+    "vendor": "esbuild src/three-parts.js --bundle --minify --format=esm --legal-comments=inline --outfile=vendor/three.min.js"
   },
   "type": "module"
 }
