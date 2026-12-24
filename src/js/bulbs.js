@@ -3,3 +3,9 @@ const BULB = `<svg viewBox="0 0 24 32" aria-hidden="true"><path class="glass" d=
 
 export const bulbs = (total, lit) =>
   Array.from({ length: total }, (_, i) => `<span class="bulb${i < lit ? " lit" : ""}">${BULB}</span>`).join("");
+
+const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.6l-6.4 3.7 1.6-7.1L1.8 9.4 9 8.6Z"/></svg>`;
+
+// One bulb for the difficulty page, with a star at its top right per free clue.
+export const modeBulb = ({ lit, stars }) =>
+  `<span class="mode-bulb">${bulbs(1, lit ? 1 : 0)}<span class="bulb-stars">${STAR.repeat(stars)}</span></span>`;

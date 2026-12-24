@@ -4,7 +4,7 @@ import * as game from "./engine.js";
 import { loadProfile, saveProfile } from "./storage.js";
 import { fillStarfields, fireworks, launchRocket, reducedMotion } from "./effects.js";
 import { addPart, playLoss, showParts } from "./rig.js";
-import { bulbs } from "./bulbs.js";
+import { bulbs, modeBulb } from "./bulbs.js";
 import { flyTo, onChoose, renderMap } from "./map.js";
 
 const $ = (id) => document.getElementById(id);
@@ -50,7 +50,7 @@ function openModes() {
 function previewMode(mode) {
   previewed = mode;
   modeButtons.forEach(({ button, mode: entry }) => button.classList.toggle("previewed", entry === mode));
-  $("mode-bulbs").innerHTML = bulbs(...mode.bulbs);
+  $("mode-bulbs").innerHTML = modeBulb(mode.bulb);
   $("mode-about").textContent = mode.about;
   $("mode-go").textContent = `PLAY ${mode.name.toUpperCase()}`;
 }

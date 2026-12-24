@@ -281,6 +281,11 @@ body {
 .bulbs { display: flex; gap: 14px; }
 .bulb { display: inline-block; width: 18px; flex: none; color: #64748b; }
 .bulbs .bulb { width: 66px; }
+.mode-bulb { position: relative; display: flex; }
+.bulb-stars { position: absolute; left: 88%; top: -10%; display: flex; gap: 4px; }
+.bulb-stars svg { width: 26px; fill: #f8fafc; filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.9)); }
+.bulb-stars svg:nth-child(2) { margin-top: 12px; }
+
 .bulb svg { display: block; width: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .bulb .filament { opacity: 0.6; stroke-width: 1.2; }
 .bulb.lit { color: #facc15; filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.75)); }
